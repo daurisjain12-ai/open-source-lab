@@ -1,0 +1,12 @@
+# Dependabot opens a pull request when a GitHub Action that the workflows use has
+# a new version, for example actions/checkout. A maintainer reviews and merges it.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "github_actions"
+      - "area: bot"

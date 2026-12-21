@@ -1,7 +1,7 @@
 name: Question about the lab
 description: You are stuck on a step, and the README and the task page didn't help.
 title: "[Question] "
-labels: ["question"]
+labels: ["question", "needs triage"]
 body:
   - type: dropdown
     id: task

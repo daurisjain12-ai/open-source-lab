@@ -1,0 +1,41 @@
+# Creates the labels in .github/labels.toml and opens the practice issues in
+# .github/seed-issues/. It runs whenever either of them changes on main, and you
+# can also run it by hand from the Actions tab. Running it again is safe: labels
+# are updated in place, and an issue that was opened before is never opened again.
+name: Set up labels and issues
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/labels.toml"
+      - ".github/seed-issues/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: setup-issues
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Create or update the labels
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/sync_labels.py
+      - name: Open the practice issues that don't exist yet
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/seed_issues.py

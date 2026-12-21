@@ -1,20 +1,64 @@
-name: Mistake in the lab
-description: Something in the lab itself is wrong, such as a test, the bot, or a task page.
-title: "[Lab bug] "
-labels: ["lab bug"]
+name: Bug report
+description: Something in the lab doesn't work the way the docs say it should.
+title: "[Bug] "
+labels: ["bug", "needs triage", "needs repro"]
 body:
-  - type: input
-    id: where
+  - type: markdown
     attributes:
-      label: Which file or page?
-      placeholder: tasks/02-how-git-names-files.md
+      value: |
+        Thank you for reporting a problem. Someone else has to follow your steps and see the same thing before anyone can fix it, so please be exact.
+        Before you send it, search the open and closed issues. If someone has already reported it, add your details there instead.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands you ran, in order, starting from a fresh clone of the lab. Paste them as text.
+      placeholder: |
+        git clone https://github.com/<you>/open-source-lab.git
+        cd open-source-lab
+        python3 tools/check.py <you>
+      render: shell
     validations:
       required: true
   - type: textarea
-    id: wrong
+    id: expected
     attributes:
-      label: What is wrong?
-      description: Show what you expected and what you got. If a test is wrong, show the real Git command that proves it.
+      label: What you expected to happen
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Paste the full output or error message as text, not a screenshot.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of the lab
+      description: Run `git rev-parse --short HEAD` in your clone and paste the result.
+      placeholder: 5df1c02
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your operating system
+      options:
+        - Windows (Git Bash)
+        - Windows (other terminal)
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python and Git versions
+      description: Paste the output of `python3 --version` and `git --version`.
+      placeholder: Python 3.12.4, git version 2.45.1
     validations:
       required: true
   - type: checkboxes
@@ -22,7 +66,7 @@ body:
     attributes:
       label: Before you send it
       options:
-        - label: I searched the open issues, and nobody has reported this yet.
+        - label: I searched the open and closed issues, and nobody has reported this yet.
           required: true
-        - label: This is not a question about my own code. (Use the question form for that.)
+        - label: I followed my own steps again from the start, and the problem happened again.
           required: true

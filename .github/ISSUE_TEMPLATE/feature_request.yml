@@ -1,0 +1,23 @@
+name: Feature request
+description: An idea to make the lab better.
+title: "[Idea] "
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe a moment when you or a classmate got stuck or wasted time. Start with the problem, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you suggest?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else did you think of?
+      description: Other ways to solve the same problem, and why you prefer yours.

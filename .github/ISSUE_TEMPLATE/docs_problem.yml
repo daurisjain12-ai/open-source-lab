@@ -1,0 +1,24 @@
+name: Documentation problem
+description: Something in the README, a task page or another document is wrong, unclear or missing.
+title: "[Docs] "
+labels: ["documentation", "needs triage"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which page, and which section?
+      placeholder: README.md, "Start the next task"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, unclear or missing?
+      description: Quote the sentence if there is one. Say what confused you, or what you expected to find.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would you change?
+      description: Optional. If you have a better wording, write it here.

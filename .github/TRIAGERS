@@ -1,0 +1,6 @@
+# GitHub usernames of the students on triage duty, one on each line.
+# People on this list can use the triage commands (/accept, /kind, /area,
+# /priority, /duplicate and the rest) on issues. Maintainers and TAs with write
+# access can always use them, so they don't need to be listed here.
+#
+# The instructor changes this list through a pull request, for example every week.

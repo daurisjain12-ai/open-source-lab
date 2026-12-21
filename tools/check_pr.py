@@ -45,7 +45,8 @@ def main() -> int:
     changed = lc.git(repo, "diff", "--name-only", "--no-renames",
                      "HEAD^1", "HEAD").split()
 
-    if args.association.upper() in MAINTAINERS:
+    is_bot = os.environ.get("PR_AUTHOR_TYPE") == "Bot"
+    if args.association.upper() in MAINTAINERS or is_bot:
         r = lc.Result("Maintainer pull request: Python files compile")
         for path in changed:
             if path.endswith(".py") and (repo / path).exists():
@@ -53,9 +54,22 @@ def main() -> int:
                     py_compile.compile(str(repo / path), doraise=True)
                 except py_compile.PyCompileError as e:
                     r.fail(f"{path}: {e.msg}")
-        r.note("Student checks are skipped for maintainers and collaborators.")
+        r.note("Student checks are skipped for maintainers, collaborators and bots.")
         ok = lc.print_report([r], "Lab checks")
         write_summary(lc.markdown_report([r], "Lab checks"))
+        return 0 if ok else 1
+
+    body = os.environ.get("PR_BODY", "")
+    issues = lc.linked_issues(body)
+    if issues:
+        results = [lc.check_issue_paths(changed)]
+        results += [lc.check_issue(n, args.user) for n in issues]
+        results.append(lc.run_selftest(repo))
+        results.append(lc.check_signoff(lc.commits_between(repo, "HEAD^1", "HEAD^2")))
+        results.append(lc.check_description(body))
+        heading = f"Issue fix checks for @{args.user}"
+        ok = lc.print_report(results, heading)
+        write_summary(lc.markdown_report(results, heading))
         return 0 if ok else 1
 
     folder = folder_for(repo, args.user)
@@ -70,7 +84,7 @@ def main() -> int:
                         "will work this time, but for the next task make a new branch, "
                         "as the README shows.")
     results.append(lc.check_signoff(lc.commits_between(repo, "HEAD^1", "HEAD^2")))
-    results.append(lc.check_description(os.environ.get("PR_BODY", "")))
+    results.append(lc.check_description(body))
 
     heading = f"Lab checks for @{args.user}"
     ok = lc.print_report(results, heading)

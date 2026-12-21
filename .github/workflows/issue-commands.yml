@@ -1,0 +1,36 @@
+# Slash commands in issue comments: /claim, /reproduced, /accept, /kind and the
+# rest. Comment /help on any issue to see the list.
+#
+# Safety: this workflow has a token that can change issues, so it only runs the
+# lab's own script from main. The comment is read from the event file by the
+# script; it is never pasted into a shell command.
+name: Issue commands
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: issue-commands-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  commands:
+    if: ${{ !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run the commands in the comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/issue_commands.py

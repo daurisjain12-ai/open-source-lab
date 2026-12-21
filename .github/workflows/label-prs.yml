@@ -1,0 +1,34 @@
+# Labels each pull request by the files it changes (task work, area: docs and so
+# on), and copies the kind from the issue it fixes.
+#
+# Safety: pull_request_target gives this workflow a token that can write labels,
+# even for pull requests from forks. So it checks out only main, never the pull
+# request, and it reads the changed files and the description through the API.
+# Never add a step here that checks out or runs code from the pull request.
+name: Label pull requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Add labels
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/label_pr.py

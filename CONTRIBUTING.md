@@ -8,17 +8,17 @@ The [README](README.md) shows the commands step by step. This file explains the 
 
 - Read the task page for the task you are doing, from top to bottom.
 - Read the [AI policy](AI_POLICY.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-- If you are stuck, search the [open issues](https://github.com/mishrsoumitra/open-source-lab/issues) first. Someone may have asked the same thing. If nobody has, open a new issue with the **Question about the lab** form, and paste the exact commands and the exact error.
+- If you are stuck, search the [open issues](https://github.com/mishrsoumitra/open-source-lab/issues) first. Someone may have asked the same thing. If nobody has, open a new issue with the **Question** form, and paste the exact commands and the exact error.
 
 ## Where your files go
 
-Put your files only in `submissions/<your-username>/`, where `<your-username>` is your GitHub username, spelt exactly as GitHub spells it. The only file names allowed are `about.md`, `git_hash.py` and `diff.py`.
+For Tasks 1 to 3, put your files only in `submissions/<your-username>/`, where `<your-username>` is your GitHub username, spelt exactly as GitHub spells it. The only file names allowed are `about.md`, `git_hash.py` and `diff.py`. A fix for an issue is the only time you change files anywhere else (see "Working on an issue" below).
 
 Why: in a real project, a pull request that changes files it has no reason to change is the hardest kind to review, and the most likely to be closed. A small, focused change gets merged.
 
 ## Branches
 
-Make a new branch for each task, from the latest `main`. Use these names: `task-1-about-me`, `task-2-git-hash`, `task-3-diff`.
+Make a new branch for each task or issue, from the latest `main`. Use these names: `task-1-about-me`, `task-2-git-hash`, `task-3-diff`, and `issue-12` for issue #12.
 
 Why: one branch holds one piece of work. When a reviewer asks for a change in Task 2, you can fix it on that branch without touching Task 3.
 
@@ -48,9 +48,24 @@ git push --force-with-lease            # send the changed commits to your fork
 
 `--force-with-lease` replaces your branch on GitHub, but it refuses if someone else has pushed to the branch since you last fetched. Use it only on your own task branch, never on `main`.
 
-## One task in each pull request
+## One task or one issue in each pull request
 
-Each pull request does one task. The bot fails a pull request that touches files from two tasks.
+Each pull request does one task, or fixes one issue. The bot fails a pull request that touches files from two tasks, or one that mixes task work with an issue fix.
+
+## Working on an issue
+
+[How Issues Work in This Lab](docs/triage.md) explains the whole process. In short:
+
+1. Only work on an issue with the `accepted` label. If it isn't accepted yet, help by reproducing it or answering questions in it.
+2. Comment `/claim` to be assigned before you start, so that two people don't fix the same thing. Hold one claimed issue at a time, and comment `/unclaim` if you stop.
+3. Make the smallest change that fixes the issue, and nothing else. If you notice another problem, open a new issue for it.
+4. Write `Fixes #` and the issue's number under **Which task** in your pull request. GitHub then closes the issue when your pull request is merged.
+5. Run `python3 tools/check.py <your-username> --issue <number>` before you push. It runs the lab's self-test.
+6. Changes to `tools/`, `tests/`, `starter/`, `tasks/` and `.github/` also need the maintainer's review, because they decide how everyone's work is checked.
+
+## Reporting a problem
+
+Use the issue form that fits: **Bug report**, **Documentation problem**, **Feature request** or **Question**. Search the open and closed issues first. A good bug report has steps that someone else can follow from a fresh clone, the exact output, and the lab's version from `git rev-parse --short HEAD`.
 
 ## The pull request description
 
@@ -69,7 +84,7 @@ Click **Details** next to the check, and read the step called **Run the lab chec
 
 ## Mistakes in the lab itself
 
-If you think a test is wrong or a task page has a mistake, don't change it in your pull request. Open an issue with the **Mistake in the lab** form, and show the real Git command that proves it. A good bug report is a real contribution, and we will thank you for it.
+If you think a test is wrong or a task page has a mistake, don't change it in your task's pull request. Open an issue with the **Bug report** or **Documentation problem** form, and show the real Git command that proves it. A good bug report is a real contribution, and we will thank you for it.
 
 ## Your contribution and the license
 

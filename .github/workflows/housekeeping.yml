@@ -1,0 +1,38 @@
+# Once a day: remind people about claims with no activity for 7 days, release
+# claims after 10 days, and close issues that waited 14 days for an answer.
+name: Housekeeping
+
+on:
+  schedule:
+    - cron: "23 20 * * *"   # 20:23 UTC, which is 01:53 in India
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would happen, change nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: housekeeping
+  cancel-in-progress: false
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Remind, release and close
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: python .github/scripts/housekeeping.py

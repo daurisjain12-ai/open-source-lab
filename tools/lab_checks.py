@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from io import StringIO
 from pathlib import Path
 
@@ -78,8 +80,9 @@ def check_paths(changed: list[str], user: str, repo: Path) -> Result:
         low = path.lower()
         if not low.startswith(folder):
             r.fail(f"`{path}` is outside your folder. Only change files inside "
-                   f"`submissions/{user}/`. If you found a mistake in the lab "
-                   "itself, open an issue instead.")
+                   f"`submissions/{user}/`. If you are fixing an issue, write `Fixes #` "
+                   "and the issue's number under `## Which task`. If you found a "
+                   "mistake in the lab, open an issue first.")
             continue
         rest = path[len(folder):]
         if "/" in rest:
@@ -205,6 +208,93 @@ def _why(trace: str) -> str:
                 out += "\n      " + lines[-1].strip(" :")
             return out
     return lines[-1] if lines else ""
+
+
+# ---------------------------------------------------------------------------
+# 3b. Pull requests that fix an issue
+# ---------------------------------------------------------------------------
+CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)\b", re.I)
+PROTECTED = (".github/", "tests/", "tools/", "starter/", "tasks/")
+
+
+def linked_issues(body: str) -> list[int]:
+    """Issue numbers after Fixes, Closes or Resolves, ignoring <!-- comments -->."""
+    body = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)
+    return sorted({int(n) for n in CLOSES.findall(body)})
+
+
+def check_issue_paths(changed: list[str]) -> Result:
+    r = Result("The fix doesn't touch anyone's submissions")
+    if not changed:
+        r.fail("This pull request doesn't change any files.")
+    for path in changed:
+        if path.lower().startswith("submissions/"):
+            r.fail(f"`{path}`: a pull request that fixes an issue must not change "
+                   "`submissions/`. Send task work in its own pull request.")
+    owned = sorted({p for p in changed if p.startswith(PROTECTED)})
+    if owned:
+        r.note("These files need a review from the maintainer (see CODEOWNERS): "
+               + ", ".join(f"`{p}`" for p in owned))
+    return r
+
+
+def fetch_issue(number: int) -> dict:
+    """Read an issue from GitHub. Uses GITHUB_TOKEN when it is set."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "mishrsoumitra/open-source-lab")
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "open-source-lab"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    req = urllib.request.Request(f"{api}/repos/{repo}/issues/{number}", headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read())
+
+
+def check_issue(number: int, user: str, fetch=fetch_issue) -> Result:
+    r = Result(f"Issue #{number} is accepted and assigned to you")
+    try:
+        issue = fetch(number)
+    except urllib.error.HTTPError as e:
+        r.fail(f"#{number} doesn't exist in this repository (GitHub said {e.code}). "
+               "Check the number after `Fixes #`.")
+        return r
+    except (urllib.error.URLError, OSError) as e:
+        r.fail(f"Couldn't read #{number} from GitHub ({e}). Try again later.")
+        return r
+    if "pull_request" in issue:
+        r.fail(f"#{number} is a pull request. Write the number of the issue you fixed.")
+        return r
+    labels = {l["name"] for l in issue.get("labels", [])}
+    assignees = {a["login"].lower() for a in issue.get("assignees") or []}
+    if issue.get("state") != "open":
+        r.fail(f"#{number} is closed. Pick an open issue.")
+    if "accepted" not in labels:
+        r.fail(f"#{number} hasn't been accepted by a triager yet, so nobody should work "
+               "on it yet. Look for issues with the `accepted` label.")
+    if user.lower() not in assignees:
+        r.fail(f"#{number} isn't assigned to you. Comment `/claim` on the issue first. "
+               "Then edit this description, or push again, to run the checks again.")
+    return r
+
+
+def run_selftest(repo: Path, time_limit: int = 600) -> Result:
+    """Run tools/selftest.py from the pull request's own copy of the lab."""
+    r = Result("The lab's self-test passes with your change")
+    repo = Path(repo).resolve()
+    try:
+        proc = subprocess.run([sys.executable, str(repo / "tools" / "selftest.py")],
+                              cwd=repo, capture_output=True, text=True, timeout=time_limit)
+    except subprocess.TimeoutExpired:
+        r.fail(f"The self-test didn't finish in {time_limit} seconds.")
+        return r
+    failed = [line.strip() for line in proc.stdout.splitlines()
+              if line.startswith("[FAIL]") or line.strip().startswith("- ")]
+    if proc.returncode != 0:
+        if not failed:  # it crashed before it could print a report
+            failed = (proc.stderr or proc.stdout).strip().splitlines()[-4:]
+        r.fail("Run `python3 tools/selftest.py` on your laptop to see the whole report."
+               + "".join("\n      " + line for line in failed[:12]))
+    return r
 
 
 # ---------------------------------------------------------------------------

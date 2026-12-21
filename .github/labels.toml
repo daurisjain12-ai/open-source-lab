@@ -1,0 +1,179 @@
+# Every label this lab uses. The "Set up labels and issues" workflow creates or
+# updates them on GitHub whenever this file changes on main. It never deletes a
+# label, so a label made by hand on GitHub stays until a maintainer removes it.
+#
+# Colours are hex codes without the #. Keep each description under 100 characters.
+
+# What kind of issue it is. An issue has exactly one of these.
+[[label]]
+name = "bug"
+color = "d73a4a"
+description = "Something in the lab doesn't work the way the docs say it should"
+group = "kind"
+
+[[label]]
+name = "documentation"
+color = "0075ca"
+description = "Something in the README, a task page or another document"
+group = "kind"
+
+[[label]]
+name = "enhancement"
+color = "a2eeef"
+description = "A new feature or an improvement to something that already works"
+group = "kind"
+
+[[label]]
+name = "tests"
+color = "c5def5"
+description = "A test that is missing or wrong"
+group = "kind"
+
+[[label]]
+name = "question"
+color = "d876e3"
+description = "Someone needs help, and nothing is broken"
+group = "kind"
+
+# Where the issue is in its life. Triagers move issues through these.
+[[label]]
+name = "needs triage"
+color = "fbca04"
+description = "New. A triager hasn't looked at it yet"
+
+[[label]]
+name = "needs repro"
+color = "f9d0c4"
+description = "A bug report that nobody has reproduced yet. Comment /reproduced with your steps"
+
+[[label]]
+name = "needs info"
+color = "fef2c0"
+description = "Waiting for the person who opened it to answer a question"
+
+[[label]]
+name = "reproduced"
+color = "0e8a16"
+description = "Someone followed the steps and saw the same problem"
+
+[[label]]
+name = "cannot reproduce"
+color = "e4e669"
+description = "Someone followed the steps and did not see the problem"
+
+[[label]]
+name = "accepted"
+color = "1d76db"
+description = "Triaged and ready. Comment /claim to work on it"
+
+[[label]]
+name = "claimed"
+color = "5319e7"
+description = "Someone is working on it. Look at the assignee"
+
+# How it ended, when it was closed without a fix.
+[[label]]
+name = "duplicate"
+color = "cfd3d7"
+description = "The same problem is already reported in another issue"
+
+[[label]]
+name = "invalid"
+color = "e4e669"
+description = "Not a problem in the lab, for example a typo in the reporter's own command"
+
+[[label]]
+name = "wontfix"
+color = "ffffff"
+description = "A real request, but the maintainers decided not to do it"
+
+# Who it suits.
+[[label]]
+name = "good first issue"
+color = "7057ff"
+description = "Small and clear. A good place to start"
+
+[[label]]
+name = "help wanted"
+color = "008672"
+description = "Bigger, or needs research. The maintainers would welcome help"
+
+[[label]]
+name = "accessibility"
+color = "006b75"
+description = "Makes the lab easier to use for people with a disability"
+
+[[label]]
+name = "translation"
+color = "bfdadc"
+description = "Translating a page into another language"
+
+# Which part of the lab it is about.
+[[label]]
+name = "area: task 1"
+color = "ededed"
+description = "Task 1: about.md, LICENSE and CONTRIBUTING"
+
+[[label]]
+name = "area: task 2"
+color = "ededed"
+description = "Task 2: git_hash.py"
+
+[[label]]
+name = "area: task 3"
+color = "ededed"
+description = "Task 3: diff.py"
+
+[[label]]
+name = "area: bot"
+color = "ededed"
+description = "tools/, the workflows, and the checks on pull requests"
+
+[[label]]
+name = "area: docs"
+color = "ededed"
+description = "README, CONTRIBUTING, task pages and docs/"
+
+[[label]]
+name = "area: starter"
+color = "ededed"
+description = "The starter files in starter/"
+
+[[label]]
+name = "area: tests"
+color = "ededed"
+description = "The tests in tests/"
+
+# How urgent it is.
+[[label]]
+name = "priority: high"
+color = "b60205"
+description = "Blocks students from finishing a task"
+group = "priority"
+
+[[label]]
+name = "priority: low"
+color = "c2e0c6"
+description = "Nice to have"
+group = "priority"
+
+# Labels the bots put on pull requests.
+[[label]]
+name = "task work"
+color = "bfd4f2"
+description = "A pull request for Task 1, 2 or 3"
+
+[[label]]
+name = "issue fix"
+color = "bfd4f2"
+description = "A pull request that fixes an issue"
+
+[[label]]
+name = "dependencies"
+color = "0366d6"
+description = "Updates a tool or an action that the lab depends on"
+
+[[label]]
+name = "github_actions"
+color = "000000"
+description = "Updates a GitHub Action used by the workflows"

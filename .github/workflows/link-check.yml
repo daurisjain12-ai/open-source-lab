@@ -1,0 +1,28 @@
+# Once a week, checks every link to another website in the lab's pages. If any
+# are broken, it opens (or updates) one issue listing them.
+name: Weekly link check
+
+on:
+  schedule:
+    - cron: "41 3 * * 1"   # Mondays, 03:41 UTC, which is 09:11 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check links to other websites
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/external_links.py

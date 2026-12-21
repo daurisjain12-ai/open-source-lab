@@ -14,6 +14,17 @@ There are three tasks. The first one teaches the steps of contributing. The othe
 
 Do them in order. Each task is a separate pull request, from a separate branch. Before you use AI in Tasks 2 and 3, read [AI_POLICY.md](AI_POLICY.md).
 
+## Part 2: Looking after the project
+
+Most of the work in a real open-source project isn't writing code. Somebody has to read every new issue, check whether a bug report is true, ask the reporter for what's missing, find duplicates, and share the work out. After Tasks 1 to 3, you will do this work too, on real issues in this repository.
+
+| Task | What you do | What you learn |
+| --- | --- | --- |
+| [Task 4: Reproduce a bug or report a problem](tasks/04-triage-and-reproduce.md) | Follow a bug report's steps and say exactly what you saw, or write a new report | How maintainers decide what's true and what's worth doing |
+| [Task 5: Fix an issue](tasks/05-fix-an-issue.md) | Claim an accepted issue, fix it, and send a pull request that closes it | The whole path of a fix, from issue to merge |
+
+Some of you will also be on **triage duty** for a week, which means you label new issues, ask for details and accept issues that are ready. [How Issues Work in This Lab](docs/triage.md) explains every step, every label and every command. You don't need write access to the repository for any of it: you write commands such as `/claim` or `/reproduced` in a comment, and a bot does the rest.
+
 ## How a contribution travels
 
 ```
@@ -134,8 +145,8 @@ For Task 3, use the branch name `task-3-diff`. If you ever see the bot say that 
 
 ## Rules of this lab
 
-1. Only change files inside `submissions/<your-username>/`. If you find a mistake in the lab itself, [open an issue](https://github.com/mishrsoumitra/open-source-lab/issues/new/choose) instead.
-2. One task in each pull request, from its own branch.
+1. For Tasks 1 to 3, only change files inside `submissions/<your-username>/`. If you find a mistake in the lab itself, [open an issue](https://github.com/mishrsoumitra/open-source-lab/issues/new/choose) instead. You change other files only to fix an issue that a triager has accepted and that is assigned to you.
+2. One task or one issue in each pull request, from its own branch.
 3. Every commit is signed off with `git commit -s`.
 4. Fill in every section of the pull request template, in your own words.
 5. Follow the [AI policy](AI_POLICY.md). You must be able to explain every line you send.
@@ -153,18 +164,21 @@ For Task 3, use the branch name `task-3-diff`. If you ever see the bot say that 
 | Every commit is signed off | Each commit message has a `Signed-off-by:` line. |
 | Pull request description | Every heading of the template has your own text under it, and the checklist is ticked. |
 
+For a pull request that fixes an issue (it says `Fixes #` and the issue's number), the bot checks something different: that the issue is accepted and assigned to you, that you didn't change anything in `submissions/`, and that the lab's self-test, `tools/selftest.py`, still passes.
+
 The bot is only a first check. A person still reads your code and your description before anything is merged, as in every real project.
 
 ## What is in this repository
 
 | Path | What it is |
 | --- | --- |
-| `tasks/` | The three task pages. Read the one you are working on from top to bottom. |
+| `tasks/` | The five task pages. Read the one you are working on from top to bottom. |
 | `starter/` | Starting files for Tasks 2 and 3. Copy them into your folder. |
 | `submissions/` | One folder for each student. Yours is the only one you may change. |
 | `tests/` | The tests for Tasks 2 and 3. |
-| `tools/` | `check.py`, which you run on your laptop, and the code the bot runs. |
-| `.github/` | The bot's workflow, the pull request template and the issue forms. |
+| `tools/` | `check.py`, which you run on your laptop, the lab's self-test, the link checker, and the code the bot runs. |
+| `.github/` | The workflows, the pull request template, the issue forms, the labels, the list of triagers, and the practice issues. |
+| `docs/triage.md` | How issues, labels, triage and the slash commands work. |
 | `docs/for-teachers.md` | How to set up and run this lab for a class. |
 
 ## License
