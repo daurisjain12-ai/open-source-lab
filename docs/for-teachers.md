@@ -129,7 +129,7 @@ The teacher key lists the right triage outcome for each issue, and what a good f
 | Issue commands | Runs the slash commands. The claim limit is 1 issue for each student (maintainers have no limit). Change it with a `CLAIM_LIMIT` environment variable in the workflow. |
 | Housekeeping | Every day: a reminder after 7 days without activity on a claim, release after 10, and `needs info` issues closed after 14 days without an answer. Run it by hand from the Actions tab with **dry run** ticked to see what it would do. |
 | Issue intake | Adds `needs triage` to new issues, and welcomes first-time reporters. |
-| Label pull requests | Labels pull requests by the files they change. It uses `pull_request_target`, so it must never check out the pull request's code; the comment at its top says so. |
+| Label pull requests | Labels pull requests by the files they change, right after Lab checks finishes on them. It has a token that can write labels, so it must never check out or run the pull request's code; the comment at its top says so. It doesn't use `pull_request_target`, because GitHub blocks that event in public repositories by default. |
 | Docs checks | Checks links between the lab's pages on pull requests that change Markdown. |
 | Weekly link check | Opens or updates one issue when a link to another website breaks, and closes it when the links work again. This creates real issues for students to fix. |
 | Dependabot | Opens a pull request when `actions/checkout` or `actions/setup-python` gets a new version. Review it like any other change to `.github/`. |

@@ -1,8 +1,11 @@
-"""Label a pull request by the files it changes, and link it to the issue it fixes.
+"""Label a pull request by the files it changes, and copy the kind of the issue it fixes.
 
-Runs on pull_request_target, so it has a token that can write labels. That's
-safe here only because it never checks out or runs anything from the pull
-request: it reads the list of changed files and the description from the API.
+Runs after the "Lab checks" workflow finishes (the workflow_run event), with a
+token that can write labels. It finds the pull request through the API by the
+fork's owner and branch, and reads the changed files and the description from
+the API. It never checks out, downloads or runs anything from the pull request.
+
+Run by hand (workflow_dispatch), it labels every open pull request.
 """
 from __future__ import annotations
 
@@ -35,11 +38,22 @@ def labels_for(path: str) -> set[str]:
     return set()
 
 
-def main() -> int:
-    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    pr = event["pull_request"]
+def pulls_for(event: dict) -> list[dict]:
+    """The open pull requests that the triggering run was for."""
+    run = event.get("workflow_run")
+    if run is None:  # run by hand: every open pull request
+        return ghapi.paginate(ghapi.repo_path("/pulls"), {"state": "open"})
+    owner = ((run.get("head_repository") or {}).get("owner") or {}).get("login")
+    if not owner or not run.get("head_branch"):
+        return []
+    pulls = ghapi.paginate(ghapi.repo_path("/pulls"),
+                           {"state": "open", "head": f"{owner}:{run['head_branch']}"})
+    return [p for p in pulls if p["head"]["sha"] == run.get("head_sha")] or pulls
+
+
+def label(pr: dict) -> None:
     if pr["user"].get("type") == "Bot":
-        return 0
+        return
     number = pr["number"]
     files = ghapi.paginate(ghapi.repo_path(f"/pulls/{number}/files"))
     wanted: set[str] = set()
@@ -55,9 +69,15 @@ def main() -> int:
         wanted |= {l["name"] for l in issue.get("labels", []) if l["name"] in KINDS}
     have = {l["name"] for l in pr.get("labels", [])}
     new = sorted(wanted - have)
+    print(f"#{number}: adding {new}" if new else f"#{number}: labels are up to date")
     if new:
-        print("adding", new)
         ghapi.add_labels(number, new)
+
+
+def main() -> int:
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    for pr in pulls_for(event):
+        label(pr)
     return 0
 
 

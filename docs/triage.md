@@ -127,7 +127,7 @@ Many of the jobs that keep a project healthy are done by workflows in [`.github/
 | --- | --- | --- |
 | Lab checks | Every pull request | Checks task work, or issue fixes (see [CONTRIBUTING.md](../CONTRIBUTING.md)) |
 | Docs checks | Pull requests that change a `.md` file | Checks every link between the lab's pages |
-| Label pull requests | Every pull request | Labels it by the files it changes |
+| Label pull requests | After Lab checks finishes on a pull request | Labels it by the files it changes |
 | Issue intake | Every new issue | Adds `needs triage`, and welcomes first-time reporters |
 | Issue commands | Every new issue comment | Runs the commands above |
 | Housekeeping | Every day | Reminds about claims with no activity for 7 days, releases them after 10, and closes `needs info` issues after 14 days without an answer |
